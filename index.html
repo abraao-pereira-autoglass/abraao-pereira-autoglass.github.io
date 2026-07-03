@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Letramento Digital e Governança de IA</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #F8FAFC;
+            --secondary: #60A5FA;
+            --accent: #22D3EE;
+            --text-main: #E2E8F0;
+            --text-light: #F8FAFC;
+            --bg-card: #111827;
+            --bg-gradient: linear-gradient(135deg, #020617 0%, #0F172A 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #020617;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header / Navbar */
+        header {
+            background: var(--bg-gradient);
+            color: var(--text-light);
+            padding: 3rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.05em;
+        }
+
+        header p {
+            color: var(--accent);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        /* Slide Deck Grid */
+        .slide-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+        }
+
+        .slide-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: grid;
+            grid-template-columns: 1fr;
+            border: 1px solid #334155;
+        }
+
+        @media (min-width: 768px) {
+            .slide-card {
+                grid-template-columns: 10fr 12fr;
+            }
+        }
+
+        .slide-image {
+            background-size: cover;
+            background-position: center;
+            min-height: 300px;
+            position: relative;
+        }
+
+        .slide-image::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.1), rgba(15, 23, 42, 0.6));
+        }
+
+        .slide-content {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-number {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .slide-title {
+            font-size: 1.75rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.03em;
+        }
+
+        .slide-text {
+            font-size: 2rem;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+        }
+
+        .slide-list {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.9rem;
+        }
+
+        .slide-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        /* Badges e Links de Evidência */
+        .evidence-box {
+            background: #1E293B;
+            border-left: 4px solid var(--secondary);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 1.75rem;
+            margin-top: auto;
+        }
+
+        .evidence-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .evidence-link:hover {
+            text-decoration: underline;
+            color: #BFDBFE;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            color: #94A3B8;
+            font-size: 0.875rem;
+        }
+
+        /* === Modo Apresentação === */
+        .pres-launch-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 0 auto 2rem;
+            padding: 0.75rem 2rem;
+            background: var(--secondary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+            transition: background 0.2s, transform 0.15s;
+        }
+        .pres-launch-btn:hover { background: #1D4ED8; transform: translateY(-2px); }
+
+        body.pres-active .slide-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: #0A1122;
+            display: block;
+            overflow: hidden;
+        }
+
+        body.pres-active .slide-card {
+            position: absolute;
+            top: 1.5rem;
+            left: 4.5rem;
+            right: 4.5rem;
+            bottom: 5.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        body.pres-active .slide-card.pres-current {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        body.pres-active .slide-image { min-height: unset; height: 100%; }
+
+        .pres-ui { display: none; }
+        body.pres-active .pres-ui { display: flex; }
+
+        .pres-close-btn {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1100;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .pres-close-btn:hover { background: rgba(255,255,255,0.25); }
+
+        .pres-nav-bar {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1100;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 0.6rem 1.25rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .pres-arrow {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.8);
+            font-size: 1.8rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 0.3rem;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .pres-arrow:hover { color: #fff; background: rgba(255,255,255,0.1); }
+        .pres-arrow:disabled { opacity: 0.25; cursor: default; }
+
+        .pres-dots { display: flex; gap: 0.45rem; align-items: center; }
+
+        .pres-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: background 0.25s, transform 0.25s;
+        }
+        .pres-dot.active { background: var(--accent); transform: scale(1.35); cursor: default; }
+
+        #pres-counter {
+            color: rgba(255,255,255,0.55);
+            font-size: 0.82rem;
+            min-width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <h1>Evoluindo Nossa Inteligência Coletiva</h1>
+            <p>Escopo de Apresentação: Letramento Digital e Governança Corporativa de IA</p>
+        </header>
+
+        <button class="pres-launch-btn" onclick="enterPresentation()">&#9654;&nbsp; Modo Apresentação</button>
+
+        <!-- Controles do Modo Apresentação -->
+        <button class="pres-ui pres-close-btn" onclick="exitPresentation()" title="Sair (Esc)">&#x2715;</button>
+        <div class="pres-ui pres-nav-bar">
+            <button class="pres-arrow" id="pres-prev" onclick="changeSlide(-1)">&#8249;</button>
+            <div class="pres-dots" id="pres-dots"></div>
+            <span id="pres-counter">1 / 6</span>
+            <button class="pres-arrow" id="pres-next" onclick="changeSlide(1)">&#8250;</button>
+        </div>
+
+        <div class="slide-grid">
+
+            <!-- SLIDE 1 -->
+            <div class="slide-card">
+                <div class="slide-image" style="background-image: url('https://pixnio.com/free-images/2026/05/22/2026-05-22-14-11-24-960x640.png');"></div>
+                <div class="slide-content">
+                    <span class="slide-number">Slide 1 / 6</span>
+                    <h2 class="slide-title">O Paradoxo da IA Generativa</h2>
+                    <p class="slide-text">A facilidade de uso do chat gerou entusiasmo legítimo na área de negócios, mas acabou mascarando barreiras e complexidades críticas de engenharia, sustentabilidade e custos operacionais reais.</p>
+                    <div class="evidence-box">
+                        <strong>Embasamento de Mercado:</strong> Como aponta a análise de ciclo de Hype da Gartner, tecnologias emergentes passam por picos de expectativa antes de se consolidarem em produtividade real estruturada.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 2 -->
+            <div class="slide-card">
+                <div class="slide-image" style="background-image: url('https://pixnio.com/free-images/2026/05/22/2026-05-22-14-12-35-960x640.png');"></div>
+                <div class="slide-content">
+                    <span class="slide-number">Slide 2 / 6</span>
+                    <h2 class="slide-title">O Risco Real do Shadow IT</h2>
+                    <p class="slide-text">A criação descentralizada de ferramentas "pessoais" ou automações isoladas sem validação de arquitetura transfere um severo passivo de manutenção e retrabalho para o time de desenvolvimento.</p>
+                    <ul class="slide-list">
+                        <li><strong>Sobrecarga:</strong> Média de 16 horas técnicas devotadas à refatoração por ferramenta.</li>
+                        <li><strong>Vulnerabilidade:</strong> Riscos iminentes ligados à segurança e à governança de dados corporativos.</li>
+                    </ul>
+                    <div class="evidence-box">
+                        <strong>Fato Técnico:</strong> Entenda a fundo os perigos operacionais do <a class="evidence-link" href="https://ibm.com" target="_blank">Shadow IT segundo os critérios globais da IBM</a>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3 -->
+            <div class="slide-card">
+                <div class="slide-image" style="background-image: url('https://pixnio.com/free-images/2026/05/22/2026-05-22-14-11-39-960x640.png');"></div>
+                <div class="slide-content">
+                    <span class="slide-number">Slide 3 / 6</span>
+                    <h2 class="slide-title">O Custo Oculto dos Tokens</h2>
+                    <p class="slide-text">Tratar consultas cotidianas e buscas triviais em chats de modelos de fronteira consome orçamentos que deveriam ser direcionados a pipelines estruturados de valor do ecossistema.</p>
+                    <ul class="slide-list">
+                        <li><strong>Estudo de Caso Estimado:</strong> ~450 mil tokens/dia em pesquisas redundantes.</li>
+                        <li><strong>Desperdício direto:</strong> Rastro financeiro silencioso que ultrapassa centenas de dólares anuais.</li>
+                    </ul>
+                    <div class="evidence-box">
+                        <strong>Métricas de Referência:</strong> Verifique como funciona a estrutura volumétrica de cobrança consultando a <a class="evidence-link" href="https://openai.com" target="_blank">Tabela Oficial de Preços por Token da OpenAI</a>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4 -->
+            <div class="slide-card">
+                <div class="slide-image" style="background-image: url('https://pixnio.com/free-images/2026/05/22/2026-05-22-14-14-55-960x640.png');"></div>
+                <div class="slide-content">
+                    <span class="slide-number">Slide 4 / 6</span>
+                    <h2 class="slide-title">Expandindo o Horizonte (Além do Chat)</h2>
+                    <p class="slide-text">Miopia tecnológica é enxergar IA exclusivamente como caixas de diálogo (LLM). O verdadeiro valor corporativo reside em modelos preditivos e integrações sólidas de dados de ponta a ponta.</p>
+                    <ul class="slide-list">
+                        <li><strong>Aplicações Reais:</strong> Visão computacional, processamento assíncrono e classificação inteligente.</li>
+                        <li><strong>Produtização:</strong> Transformar prompts isolados em microsserviços reutilizáveis.</li>
+                    </ul>
+                    <div class="evidence-box">
+                        <strong>Evidência Científica:</strong> Artigos publicados na biblioteca do <a class="evidence-link" href="https://ieeexplore.ieee.org" target="_blank">IEEE Xplore</a> comprovam que o ROI de IA salta drasticamente quando integrada à arquitetura central.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5 -->
+            <div class="slide-card">
+                <div class="slide-image" style="background-image: url('https://pixnio.com/free-images/2026/05/22/2026-05-22-14-11-55-960x640.png');"></div>
+                <div class="slide-content">
+                    <span class="slide-number">Slide 5 / 6</span>
+                    <h2 class="slide-title">Proposta: Pilares do Letramento</h2>
+                    <p class="slide-text">Nossa meta não é restringir o uso da tecnologia, mas sim capacitar as lideranças, UXs e arquitetos de negócio por meio de três pilares de maturidade técnica.</p>
+                    <ul class="slide-list">
+                        <li><strong>Engenharia de Valor:</strong> Criação de árvores de decisão para guiar o consumo consciente.</li>
+                        <li><strong>Ecossistema de APIs:</strong> Workshops demonstrando o uso prático de automações sustentáveis.</li>
+                        <li><strong>Co-criação e DevOps:</strong> Alinhamento do fluxo do design ao deploy com governança e LGPD.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SLIDE 6 -->
+            <div class="slide-card">
+                <div class="slide-image" style="background-image: url('https://pixnio.com/free-images/2026/02/24/2026-02-24-08-59-51-960x640.jpg');"></div>
+                <div class="slide-content">
+                    <span class="slide-number">Slide 6 / 6</span>
+                    <h2 class="slide-title">Próximos Passos e Alinhamento</h2>
+                    <p class="slide-text">A transformação sustentável exige cronograma coerente e divisão equilibrada de papéis, desaguando em um ecossistema produtivo e integrado.</p>
+                    <ul class="slide-list">
+                        <li><strong>Fase 1:</strong> Apresentação deste escopo técnico-estratégico à liderança corporativa.</li>
+                        <li><strong>Fase 2:</strong> Alinhamento mútuo e publicação do Guia Prático de Engenharia de Prompt.</li>
+                        <li><strong>Fase 3:</strong> Workshop imersivo coordenado pelo time técnico para as áreas parceiras.</li>
+                    </ul>
+                    <div class="evidence-box">
+                        <strong>Diretriz de Governança:</strong> Frameworks recomendados de responsabilidade em IA podem ser avaliados nas <a class="evidence-link" href="https://www.nist.gov/artificial-intelligence" target="_blank">Diretrizes de Gerenciamento de Risco de IA do NIST</a>.
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /.slide-grid -->
+    </div><!-- /.container -->
+
+    <footer>
+        <p>Desenvolvido pelo Time Técnico &amp; DevOps &copy; 2026. Feito para propósitos de Transformação Digital Sustentável.</p>
+    </footer>
+
+    <script>
+        (function () {
+            let current = 0;
+            const TOTAL = 6;
+
+            function allSlides() {
+                return Array.from(document.querySelectorAll('.slide-card'));
+            }
+
+            function buildDots() {
+                const container = document.getElementById('pres-dots');
+                container.innerHTML = '';
+                for (let i = 0; i < TOTAL; i++) {
+                    const dot = document.createElement('button');
+                    dot.className = 'pres-dot' + (i === current ? ' active' : '');
+                    dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+                    const idx = i;
+                    dot.onclick = function () { goToSlide(idx); };
+                    container.appendChild(dot);
+                }
+            }
+
+            function updateUI() {
+                document.getElementById('pres-counter').textContent = (current + 1) + ' / ' + TOTAL;
+                document.getElementById('pres-prev').disabled = current === 0;
+                document.getElementById('pres-next').disabled = current === TOTAL - 1;
+                document.querySelectorAll('.pres-dot').forEach(function (d, i) {
+                    d.classList.toggle('active', i === current);
+                });
+            }
+
+            window.enterPresentation = function () {
+                current = 0;
+                document.body.classList.add('pres-active');
+                allSlides().forEach(function (s) { s.classList.remove('pres-current'); });
+                allSlides()[0].classList.add('pres-current');
+                buildDots();
+                updateUI();
+                document.documentElement.style.overflow = 'hidden';
+            };
+
+            window.exitPresentation = function () {
+                document.body.classList.remove('pres-active');
+                allSlides().forEach(function (s) { s.classList.remove('pres-current'); });
+                document.documentElement.style.overflow = '';
+            };
+
+            window.goToSlide = function (index) {
+                if (index < 0 || index >= TOTAL || index === current) return;
+                allSlides()[current].classList.remove('pres-current');
+                current = index;
+                allSlides()[current].classList.add('pres-current');
+                updateUI();
+            };
+
+            window.changeSlide = function (dir) {
+                goToSlide(current + dir);
+            };
+
+            document.addEventListener('keydown', function (e) {
+                if (!document.body.classList.contains('pres-active')) return;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                    e.preventDefault();
+                    changeSlide(1);
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    changeSlide(-1);
+                } else if (e.key === 'Escape') {
+                    exitPresentation();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
